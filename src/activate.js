@@ -1,3 +1,4 @@
+import { renderComponent } from "./component.js";
 /**
  * PrimalJS Client-Side DOM Activation Engine: hydrate()
  * Attaches Signal bindings, reactive effects, event listeners, refs, and ComponentContext lifecycle hooks
@@ -92,7 +93,7 @@ export function hydrate(App, target, initialPropsOrOptions = {}, options = {}) {
         pushContext(rootCtx);
         try {
             if (typeof App === "function") {
-                compResult = App(serializedState);
+                compResult = renderComponent(App, serializedState);
             }
         } finally {
             popContext();

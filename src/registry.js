@@ -15,7 +15,7 @@ import { Focus } from "./focus.js";
 const registry = new Map();
 
 /**
- * Registers one or more named function components for dynamic template tag lookup.
+ * Registers one or more named function or class components for dynamic template tag lookup.
  *
  * @param {...Function} components
  */

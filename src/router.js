@@ -1,3 +1,4 @@
+import { renderComponent } from "./component.js";
 /**
  * PrimalJS Client-Side SPA Router & Nested Routing Engine
  * Built directly on native browser History API, Signals, and Fine-Grained Layout DOM Preservation.
@@ -34,7 +35,7 @@ export function lazy(factory) {
 
     const LazyWrapper = function LazyWrapper(props) {
         if (cachedComponent) {
-            return typeof cachedComponent === "function" ? cachedComponent(props) : cachedComponent;
+            return typeof cachedComponent === "function" ? renderComponent(cachedComponent, props) : cachedComponent;
         }
         const compSignal = signal(null);
         if (!pendingPromise) {
@@ -128,7 +129,7 @@ export function RouteOutlet(props) {
         }
 
         const RouteWrapper = function RouteWrapper(routeProps) {
-            return component(routeProps);
+            return renderComponent(component, routeProps);
         };
         if (component.name) {
             Object.defineProperty(RouteWrapper, "name", { value: component.name });

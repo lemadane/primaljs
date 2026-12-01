@@ -1,3 +1,4 @@
+import { renderComponent } from "./component.js";
 /**
  * PrimalJS Native Tagged-Template Engine & Direct DOM Binding Parser
  */
@@ -941,7 +942,7 @@ function instantiateComponentNode(placeholderEl, componentFn, templateValues, pa
         props.__templateValues = templateValues;
 
         try {
-            compResult = componentFn(props);
+            compResult = renderComponent(componentFn, props);
         } catch (err) {
             const handled = reportGlobalError(err, { type: "component_render", component: componentFn.name, ctx: compCtx });
             if (!handled) throw err;

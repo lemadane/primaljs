@@ -1,6 +1,6 @@
 # PrimalJS
 
-> **The Hyper Minimalists’ ReactJS — Pure JS, Function Components, Tagged Templates, Signals, Direct Real-DOM Updates, No Typescript, No Babel, No JSX, No Compiler, No Virtual DOM, No Re-Render.**
+> **The Hyper Minimalists’ ReactJS — Pure JS, Function & Class Components, Tagged Templates, Signals, Direct Real-DOM Updates, No Typescript, No Babel, No JSX, No Compiler, No Virtual DOM, No Re-Render.**
 
 PrimalJS is a zero-dependency, lightweight Single Page Application (SPA) and component framework currently in beta (`v0.4.2-beta`). Built directly on modern browser APIs, PrimalJS brings web development back to its fundamentals — **JavaScript stays JavaScript**.
 
@@ -303,7 +303,35 @@ Dynamic lists `${() => list.value.map(...)}` use item keys (`key=${item.id}`) to
 
 ## Component Composition & Custom Components
 
-PrimalJS function components can easily be nested and reused inside other PrimalJS components. Because PrimalJS uses standard JavaScript without JSX compilers, components are regular functions returning `html` tagged templates.
+PrimalJS supports function and class components, and both styles can be nested together. Functions return templates directly; classes receive props in `constructor(props)` and return templates from `render()`. No base class is required.
+
+```js
+class Greeting {
+    constructor(props) {
+        this.props = props;
+        this.count = signal(0);
+        onDestroy(() => console.log("Greeting removed"));
+    }
+
+    render() {
+        return html`<button onclick=${() => this.count.value++}>
+            Hello ${this.props.name}: ${this.count}
+        </button>`;
+    }
+}
+
+register(Greeting);
+
+function App() {
+    return html`<Greeting name="Lemuel" />`;
+}
+
+mount(App, "#app");
+```
+
+The constructor and `render()` run once per mounted instance. Signal updates change the DOM without calling `render()` again. Store props yourself when needed, and use `onMount()` / `onDestroy()` in the constructor or `render()` for lifecycle work. Use arrow callbacks (or bind methods) when event handlers need `this`. Classes also work with `mount()`, `hydrate()` / `activate()`, `createApp()`, `<Load>`, `<Keep>`, and routes, including lazy routes.
+
+See the [side-by-side signals example](examples/component-signals/app.js) for function and class counters with `signal()` and `computed()`. Serve the repository root (`python3 -m http.server 8000`) and open `http://localhost:8000/examples/component-signals/` to try it.
 
 ### 1. Registering Custom Components (`register()`)
 

@@ -27,6 +27,7 @@ const modules = [
     "seo.js",
     "lifecycle.js",
     "pwa.js",
+    "component.js",
     "load.js",
     "app.js",
     "activate.js",

@@ -1,3 +1,4 @@
+import { renderComponent, isClassComponent } from "./component.js";
 /**
  * PrimalJS DOM Mounting & Declarative <Load> Component Switcher Runtime
  */
@@ -40,7 +41,11 @@ export function insertAfterAnchor(startAnchor, domNode) {
  */
 
 /**
- * @typedef {(props?: any) => import("./html.js").TemplateResult | Element | DocumentFragment | string | null} Component
+ * @typedef {import("./html.js").TemplateResult | Element | DocumentFragment | string | null} ComponentResult
+ */
+
+/**
+ * @typedef {((props?: any) => ComponentResult) | (new (props?: any) => { render: () => ComponentResult })} Component
  */
 
 /**
@@ -104,7 +109,7 @@ export function Load(props) {
         let compFn = props ? props.component : null;
         if (isSignal(compFn)) {
             compFn = compFn.value;
-        } else if (typeof compFn === "function" && compFn.kind === undefined && !compFn.name) {
+        } else if (typeof compFn === "function" && compFn.kind === undefined && !compFn.name && !isClassComponent(compFn)) {
             compFn = compFn();
         }
 
@@ -114,7 +119,7 @@ export function Load(props) {
         }
 
         if (typeof compFn !== "function") {
-            throw new Error("<Load> 'component' prop must be a function component, Signal, null, or undefined.");
+            throw new Error("<Load> 'component' prop must be a function or class component, Signal, null, or undefined.");
         }
 
         let rawKey = props ? (props.key !== undefined ? props.key : props.Key) : undefined;
@@ -182,7 +187,7 @@ export function Load(props) {
         let compDOM;
         try {
             compDOM = untrack(() => {
-                const compResult = compFn(forwardedProps);
+                const compResult = renderComponent(compFn, forwardedProps);
                 return convertToDOMNode(compResult, activeCompCtx);
             });
         } finally {
@@ -233,7 +238,7 @@ export function mount(Component, target, options = {}, initialProps = {}) {
         pushContext(rootCtx);
         let result;
         try {
-            result = typeof Component === "function" ? Component(initialProps) : Component;
+            result = typeof Component === "function" ? renderComponent(Component, initialProps) : Component;
         } finally {
             popContext();
         }

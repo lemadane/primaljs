@@ -63,3 +63,19 @@ describe("PrimalJS Standalone ES Module Bundle (Zero Build) Suite", () => {
         handle.dispose();
     });
 });
+
+for (const bundle of ['../dist/primal.standalone.js', '../dist/primal.min.js', '../primal.min.js']) {
+    it(`supports class components in ${bundle}`, async () => {
+        const { html, mount, signal } = await import(bundle);
+        const container = document.createElement('div');
+        class Counter {
+            count = signal(0);
+            render = () => html`<button onclick=${() => this.count.value++}>${this.count}</button>`;
+        }
+        const handle = mount(Counter, container);
+        try {
+            container.querySelector('button').click();
+            assert.equal(container.textContent, '1');
+        } finally { handle.dispose(); }
+    });
+}
