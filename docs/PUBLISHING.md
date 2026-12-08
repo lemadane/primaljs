@@ -24,9 +24,9 @@ See [npm's trusted publishing documentation](https://docs.npmjs.com/trusted-publ
 
 ## Publishing a release
 
-1. Check existing versions with `npm view @lemadane/primaljs versions --json`. Set an unused version in `package.json` and `package-lock.json`, for example `npm version 0.4.3-beta --no-git-tag-version`.
+1. Check existing versions with `npm view @lemadane/primaljs versions --json`. Set an unused version in `package.json` and `package-lock.json`, for example `npm version 0.5.0-beta --no-git-tag-version`.
 2. Update version-specific documentation, commit the changes, and push them to GitHub.
-3. Create and publish a GitHub release with a tag exactly matching `v` plus the package version, for example `v0.4.3-beta`. Create the tag from the intended release commit containing this workflow.
+3. Create and publish a GitHub release with a tag exactly matching `v` plus the package version, for example `v0.5.0-beta`. Create the tag from the intended release commit containing this workflow.
 4. For a version with a prerelease suffix, check **Set as a pre-release** in GitHub. For a stable version, leave that unchecked.
 5. Inspect the **Publish to npm** Actions run and verify the published version with `npm view @lemadane/primaljs dist-tags`.
 
