@@ -241,3 +241,8 @@ Adjust this rule for configured paths and cross-origin APIs. Do not cache sensit
 Existing applications and route definitions continue to work unchanged. Configure Auth only when needed; add `auth: Auth` and explicit route rules to adopt automatic guards. No runtime dependency, TypeScript, JSX or JWT is added.
 
 Run `npm run build`, `npm test`, `npm run test:examples`, and `npm run test:e2e`. Auth's isolated tests mock backend responses; validate your real session cookies, CORS, CSRF enforcement, service worker exclusions and authorization against your deployed backend separately.
+
+
+## Executable integration example
+
+See the [local Auth app](../examples/auth-app/README.md) and [tested recipes](recipes/README.md) for working components, protected/guest/role routing, cancellation and offline recovery. The [AI guide](AI_GUIDE.md) explains how to adapt them using verified APIs.

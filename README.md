@@ -16,6 +16,7 @@ PrimalJS is a zero-dependency, lightweight Single Page Application (SPA) and com
 
 ## Table of Contents
 
+- [Building with AI Agents](#building-with-ai-agents)
 - [Core Principles](#core-principles)
 - [Quick Start & Installation](#quick-start--installation)
   - [Option A: NPM Package](#option-a-npm-package)
@@ -54,6 +55,21 @@ PrimalJS is a zero-dependency, lightweight Single Page Application (SPA) and com
 - [License](#license)
 
 ---
+
+## Building with AI Agents
+
+Start with [AGENTS.md](AGENTS.md) and the [AI development guide](docs/AI_GUIDE.md). They document verified APIs, component ownership, reactive patterns, Auth integration, common mistakes, and the checks agents should run.
+
+The [executable recipes](docs/recipes/README.md) cover function/class components, composition, forms, validation, loading/error states, login/logout and authenticated requests. They are tested and reused directly by the [runnable Auth example](examples/auth-app/README.md).
+
+```bash
+npm run test:examples
+npm run example:auth
+# Open http://127.0.0.1:4173/ (local development fixture only).
+npm run test:auth-example
+```
+
+For applications consuming the npm package, point your agent to `node_modules/@lemadane/primaljs/docs/AI_GUIDE.md`; tools do not necessarily discover dependency instructions automatically.
 
 ## PrimalJS Auth
 

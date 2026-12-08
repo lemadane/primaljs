@@ -72,3 +72,6 @@ jobs:
 
       - name: Run Cross-Browser E2E Suite
         run: npm run test:e2e
+
+      - name: Verify Auth Example in Browser
+        run: npm run test:auth-example

@@ -17,7 +17,16 @@
     "dist",
     "primal.js",
     "primal.min.js",
-    "docs/AUTH.md"
+    "docs/AUTH.md",
+    "AGENTS.md",
+    "docs/AI_GUIDE.md",
+    "docs/recipes/*.md",
+    "docs/recipes/components.js",
+    "docs/recipes/auth.js",
+    "examples/auth-app/*.js",
+    "examples/auth-app/*.html",
+    "examples/auth-app/README.md",
+    "!examples/auth-app/*.test.js"
   ],
   "repository": {
     "type": "git",
@@ -33,7 +42,9 @@
     "test:unit": "npm test",
     "test:e2e": "node --test test/e2e.test.js && node --test test/cross_browser_e2e.test.js",
     "test:e2e:cross": "node --test test/cross_browser_e2e.test.js",
-    "test:examples": "node examples/clean-architecture/check-boundaries.js && node --test examples/clean-architecture/architecture.test.js examples/clean-architecture/TodoPage.test.js examples/solid-components/TodoEditor.test.js examples/solid-components/repository-contract.test.js"
+    "example:auth": "node examples/auth-app/server.js",
+    "test:auth-example": "node --test examples/auth-app/browser.test.js",
+    "test:examples": "node examples/clean-architecture/check-boundaries.js && node --test examples/clean-architecture/architecture.test.js examples/clean-architecture/TodoPage.test.js examples/solid-components/TodoEditor.test.js examples/solid-components/repository-contract.test.js docs/recipes/recipes.test.js examples/auth-app/server.test.js"
   },
   "keywords": [
     "framework",
