@@ -6,14 +6,6 @@ PrimalJS is a zero-dependency, lightweight Single Page Application (SPA) and com
 
 ---
 
-### Credits
-
-- **Creator and designer:** Lemuel Adane
-- **Development assistance:** Codex
-- **Testing and quality assurance assistance:** ChatGPT
-
----
-
 ## Table of Contents
 
 - [Building with AI Agents](#building-with-ai-agents)
