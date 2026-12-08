@@ -45,6 +45,7 @@ const modules = [
     "scroll-lock.js",
     "on-outside-click.js",
     "async.js",
+    "auth/index.js",
     "index.js"
 ];
 

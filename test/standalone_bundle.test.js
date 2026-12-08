@@ -79,3 +79,27 @@ for (const bundle of ['../dist/primal.standalone.js', '../dist/primal.min.js', '
         } finally { handle.dispose(); }
     });
 }
+
+for (const bundle of ['../primal.js', '../dist/primal.standalone.js', '../dist/primal.min.js', '../primal.min.js']) {
+    it(`exports working optional session authentication in ${bundle}`, async () => {
+        const { Auth, AuthError } = await import(bundle);
+        assert.equal(typeof AuthError, 'function');
+        const originalFetch = globalThis.fetch;
+        const requests = [];
+        globalThis.fetch = async request => {
+            requests.push(request);
+            if (request.url.endsWith('/csrf')) return Response.json({ csrfToken: 'token' });
+            return Response.json({ authenticated: true, user: { username: 'bundle-user', roles: ['ADMIN'] } });
+        };
+        try {
+            Auth.configure({ sync: false });
+            assert.equal(requests.length, 0);
+            await Auth.login({ username: 'bundle-user', password: 'example' });
+            assert.equal(Auth.hasRole('ADMIN'), true);
+            assert.equal(requests[1].headers.get('X-CSRF-Token'), 'token');
+            globalThis.fetch = async () => new Response(null, { status: 401 });
+            assert.equal((await Auth.fetch('/api/orders')).status, 401);
+            assert.equal(Auth.isAuthenticated(), false);
+        } finally { Auth.dispose(); globalThis.fetch = originalFetch; }
+    });
+}

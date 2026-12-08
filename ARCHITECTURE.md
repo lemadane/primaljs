@@ -256,3 +256,10 @@ Run `npm test` for the configured unit suite and `npm run build` to regenerate s
 
 - **Batched Computed Consistency** (`test/batch_untrack.test.js`): Reads through computed chains stay current inside a batch. Effects depending on both source and derived values run once after the batch with the final values.
 - **Cancelled Navigation URL Restoration** (`test/router_error_handling.test.js`): Rejected navigation preserves the previous route query and fragment in history and hash modes, including the outer pathname and query in hash mode.
+
+
+## 18. Optional Session Authentication
+
+`src/auth/index.js` exports a lazy `Auth` singleton and `AuthError`. Configuration activates browser connectivity and cross-tab listeners; imports do not. Session state uses the existing signal engine, and subscriptions bind to component destruction. Private closure state holds only an allowlisted public profile and an in-memory CSRF token. Fetch delegates cookie management to the browser, restricts origins and redirects, and uses operation generations to reject stale responses.
+
+The router accepts an optional `auth` adapter and declarative authentication/role/guest rules, without importing Auth. Guards run before lazy loading and again before committing the route. Existing public routes keep their synchronous behavior. See [Auth](docs/AUTH.md) for contracts, policy boundaries and lifecycle details.

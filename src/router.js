@@ -154,12 +154,15 @@ let globalRouterInstance = null;
  * @property {RouteDefinition[]} [children] Nested child routes.
  * @property {Function} [beforeEnter] Guard function called before navigating to this route.
  * @property {Object} [meta] SEO or route metadata.
+ * @property {boolean} [authenticated] Require a verified session (with auth: Auth).
+ * @property {string[]} [roles] Require any listed role.
+ * @property {boolean} [guestOnly] Redirect authenticated users.
  */
 
 /**
  * Creates a PrimalJS SPA Router instance.
  *
- * @param {{ routes: RouteDefinition[], mode?: "history" | "hash" }} options
+ * @param {{ routes: RouteDefinition[], mode?: "history" | "hash", auth?: object }} options
  * @returns {Router}
  */
 export function createRouter(options) {
@@ -290,6 +293,19 @@ export class Router {
         this.activeHash = signal("");
         this.activeMeta = signal(null);
         this.redirectDepth = 0;
+        this.authRedirectDepth = 0;
+        this.auth = options.auth || null;
+        this.stopAuth = this.auth?.subscribe(state => {
+            if (!["unauthenticated", "offline", "error", "authenticated"].includes(state.status)) return;
+            if (state.status === "authenticated" && !this.activeLayers.value.some(layer => layer.route.roles?.length && !this.auth.hasAnyRole(layer.route.roles))) return;
+            const protectedRoute = this.activeLayers.value.some(layer => layer.route.authenticated || layer.route.roles?.length);
+            if (!protectedRoute) return;
+            this.activeLayers.value = [];
+            if (state.status !== "error") {
+                const route = currentRouteSignal.value;
+                this.resolveRoute(route.path, route.query.toString(), route.hash);
+            }
+        });
 
         this.handlePopState = this.handlePopState.bind(this);
         this.handleHashChange = this.handleHashChange.bind(this);
@@ -347,6 +363,8 @@ export class Router {
     }
 
     destroy() {
+        this.stopAuth?.();
+        ++globalNavigationId;
         if (typeof window !== "undefined") {
             if (this.mode === "hash") {
                 window.removeEventListener("hashchange", this.handleHashChange);
@@ -402,6 +420,9 @@ export class Router {
             }
             this.redirectDepth = 0;
 
+            if (matchedLayers.some(layer => layer.route.authenticated || layer.route.guestOnly || layer.route.roles?.length) &&
+                !await this.checkAuthLayers(matchedLayers, path, query, hash, navigationToken)) return;
+
             for (const layer of matchedLayers) {
                 if (typeof layer.route.beforeEnter === "function") {
                     const routeInfo = { path, params: layer.params, query, hash };
@@ -454,6 +475,9 @@ export class Router {
                 }
             }
 
+            if (matchedLayers.some(layer => layer.route.authenticated || layer.route.guestOnly || layer.route.roles?.length) &&
+                !await this.checkAuthLayers(matchedLayers, path, query, hash, navigationToken)) return;
+            this.authRedirectDepth = 0;
             const leafMeta = leafLayer.meta || (matchedLayers[0] && matchedLayers[0].meta) || null;
 
             batch(() => {
@@ -484,6 +508,26 @@ export class Router {
                 reportGlobalError(err, { type: "router", path });
             }
         }
+    }
+
+    async checkAuthLayers(matchedLayers, path, query, hash, navigationToken) {
+        for (const layer of matchedLayers) {
+            if (layer.route.authenticated || layer.route.guestOnly || layer.route.roles?.length) {
+                if (!this.auth) throw new Error("PrimalJS Router: protected routes require auth: Auth.");
+                const result = await this.auth.guard(layer.route)({ path, params: layer.params, query, hash });
+                if (navigationToken !== globalNavigationId) return false;
+                if (result !== true) {
+                    this.activeLayers.value = [];
+                    if (typeof result === "string" && ++this.authRedirectDepth <= 10) {
+                        this.navigate(result, { replace: true });
+                    } else {
+                        this.authRedirectDepth = 0;
+                    }
+                    return false;
+                }
+            }
+        }
+        return navigationToken === globalNavigationId;
     }
 
     handlePopState() {

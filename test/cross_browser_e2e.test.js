@@ -11,6 +11,7 @@ try {
 
 let port;
 let server;
+let authWriteCount = 0;
 
 function getMimeType(filePath) {
     const ext = path.extname(filePath).toLowerCase();
@@ -25,6 +26,30 @@ function getMimeType(filePath) {
 
 before(async () => {
     server = http.createServer((req, res) => {
+        if (req.url.startsWith('/__auth-test/')) {
+            const endpoint = req.url.split('/').pop();
+            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Cache-Control', 'no-store');
+            if (endpoint === 'csrf') {
+                res.end(JSON.stringify({ csrfToken: 'fixture-csrf' }));
+                return;
+            }
+            if (req.method === 'POST') {
+                if (req.headers['x-csrf-token'] !== 'fixture-csrf') {
+                    res.writeHead(403); res.end('{}'); return;
+                }
+                authWriteCount++;
+            }
+            if (endpoint === 'login') res.setHeader('Set-Cookie', 'primal-test-session=fixture; HttpOnly; SameSite=Strict; Path=/');
+            if (endpoint === 'logout') {
+                res.setHeader('Set-Cookie', 'primal-test-session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+                res.writeHead(204); res.end(); return;
+            }
+            const verified = endpoint === 'login' || (req.headers.cookie || '').includes('primal-test-session=fixture');
+            res.writeHead(verified ? 200 : 401);
+            res.end(JSON.stringify({ authenticated: verified, user: { username: 'browser-user', roles: ['ADMIN'] } }));
+            return;
+        }
         const rootDir = path.resolve(".");
         const safePath = path.normalize(req.url.split("?")[0]).replace(/^(\.\.[\/\\])+/, "");
         let filePath = path.join(rootDir, safePath);
@@ -128,6 +153,32 @@ describe("PrimalJS Cross-Browser E2E Engine Suite (Chromium, Firefox, Safari/Web
                 assert.equal(await page.title(), "Async Loader | PrimalJS Showcase");
                 await page.waitForSelector(".async-result", { timeout: 2000 });
                 assert.ok((await page.locator(".async-result h3").textContent()).includes("Data Resolved Successfully"));
+
+                // 5. Session authentication: real browser cookie handling with isolated API fixtures.
+                const writesBefore = authWriteCount;
+                const authResult = await page.evaluate(async () => {
+                    const { Auth } = await import('/dist/primal.min.js');
+                    Auth.configure({ loginUrl: '/__auth-test/login', logoutUrl: '/__auth-test/logout',
+                        sessionUrl: '/__auth-test/session', csrfUrl: '/__auth-test/csrf', sync: false });
+                    try {
+                        await Auth.restore();
+                        const initial = Auth.status();
+                        await Auth.login({ username: 'browser-user', password: 'fixture-password' });
+                        const visibleCookie = document.cookie;
+                        await Auth.restore();
+                        const restored = Auth.hasRole('ADMIN');
+                        const response = await Auth.fetch('/__auth-test/orders', { signal: new AbortController().signal });
+                        await Auth.logout();
+                        await Auth.restore();
+                        return { initial, visibleCookie, restored, responseStatus: response.status, final: Auth.status() };
+                    } finally { Auth.dispose(); }
+                });
+                assert.equal(authResult.initial, 'unauthenticated');
+                assert.equal(authResult.visibleCookie.includes('primal-test-session'), false);
+                assert.equal(authResult.restored, true);
+                assert.equal(authResult.responseStatus, 200);
+                assert.equal(authResult.final, 'unauthenticated');
+                assert.equal(authWriteCount - writesBefore, 2);
 
                 await context.close();
             } finally {

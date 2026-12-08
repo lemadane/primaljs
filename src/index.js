@@ -27,3 +27,4 @@ export { scrollLock } from "./scroll-lock.js";
 export { onOutsideClick } from "./on-outside-click.js";
 export { Wait, Delay, Briefly, Failed, TimeoutError, normalizeTimeout, observePromise } from "./async.js";
 export { PrimalJSError, setDevMode } from "./diagnostics.js";
+export { Auth, AuthError } from "./auth/index.js";

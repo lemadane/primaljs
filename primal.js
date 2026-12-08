@@ -4,6 +4,8 @@
  */
 
 export {
+    Auth,
+    AuthError,
     signal,
     computed,
     effect,

@@ -48,17 +48,37 @@ PrimalJS is a zero-dependency, lightweight Single Page Application (SPA) and com
 - [Client-Side Router & SEO](#client-side-router--seo)
   - [SPA Router & Layouts](#spa-router--layouts)
   - [`head()` — Dynamic Head Metadata](#head--dynamic-head-metadata)
+- [PrimalJS Auth](#primaljs-auth)
 - [Zero-Dependency PWA Management](#zero-dependency-pwa-management)
 - [Architecture & Verification Matrix](#architecture--verification-matrix)
 - [License](#license)
 
 ---
 
+## PrimalJS Auth
+
+PrimalJS includes optional, backend-independent session authentication using browser-managed cookies. It adds no runtime dependencies and makes no authentication requests until explicitly used.
+
+```js
+import { Auth } from "@lemadane/primaljs";
+// Also available from "@lemadane/primaljs/auth".
+Auth.configure({
+    loginUrl: "/api/auth/login",
+    logoutUrl: "/api/auth/logout",
+    sessionUrl: "/api/auth/session",
+    csrfUrl: "/api/auth/csrf"
+});
+await Auth.restore();
+const response = await Auth.fetch("/api/orders");
+```
+
+Auth provides login/logout, reactive state, role helpers, protected routing, CSRF integration, cross-tab revalidation and offline awareness. The backend remains responsible for credentials, session cookies and authorization. See the [complete Auth guide](docs/AUTH.md) for configuration, components, routing, backend contracts, errors and PWA security requirements.
+
 ## Core Principles
 
 1. **Compiler-Free & Build-Free**: Runs natively in any browser via ES modules without Babel, Webpack, Vite, or JSX compilers.
 2. **Virtual-DOM-Free**: Updates real DOM elements directly via compiled instruction paths. Component functions run **ONLY ONCE** (`executions === 1`).
-3. **Dependency-Free**: 0 external npm dependencies (`dist/primal.standalone.js` is ~15 KB minified).
+3. **Dependency-Free**: 0 external npm runtime dependencies. See the build output for current bundle sizes.
 4. **Signal-Driven Reactivity**: Fine-grained signals trigger surgical DOM text, attribute, and style updates without component re-renders.
 5. **Ownership & Lifecycle-Driven**: Tree-structured `ComponentContext` hierarchy manages subscriptions, event listeners, refs, and cleanup hooks automatically.
 
